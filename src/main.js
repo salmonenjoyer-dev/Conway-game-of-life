@@ -11,13 +11,13 @@
  *   rle.js        RLE / plaintext parse + export, rotate / flip helpers
  */
 
-import { GameOfLifeEngine } from './engine.js';
-import { PATTERNS } from './patterns.js';
-import { PixelRenderer } from './renderer.js';
-import { RetroAudio } from './audio.js';
-import { parsePatternText, exportRLE, exportPlaintext, rotateCellsCW, flipCellsH } from './rle.js';
-import { LifeStats } from './stats.js';
-import { SelectionManager } from './selection.js';
+import { GameOfLifeEngine } from './engine.js?v=20261214224149';
+import { PATTERNS } from './patterns.js?v=20261214224149';
+import { PixelRenderer } from './renderer.js?v=20261214224149';
+import { RetroAudio } from './audio.js?v=20261214224149';
+import { parsePatternText, exportRLE, exportPlaintext, rotateCellsCW, flipCellsH } from './rle.js?v=20261214224149';
+import { LifeStats } from './stats.js?v=20261214224149';
+import { SelectionManager } from './selection.js?v=20261214224149';
 import {
   downloadTextFile,
   downloadCanvasPNG,
@@ -25,7 +25,7 @@ import {
   loadBookmark,
   listBookmarks,
   readDroppedFile,
-} from './io.js';
+} from './io.js?v=20261214224149';
 
 // ---------------------------------------------------------------------------
 // Constants

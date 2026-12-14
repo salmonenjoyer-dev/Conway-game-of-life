@@ -5,7 +5,7 @@
  * patterns can travel as far as the coordinate range allows (about
  * +/-1,000,000 cells from the origin; cells outside it are ignored).
  *
- * The engine also keeps a "death memory" Set: every place a live cell died,
+ * The engine also keeps a "death memory" Map (cell -> generation of death): every place a live cell died,
  * so the renderer can draw a faint mark there.
  *
  * Rules are Life-like (B.../S...) and default to Conway's B3/S23.
@@ -54,11 +54,15 @@ function cloneSet(set) {
   return new Set(set);
 }
 
+function cloneMap(map) {
+  return new Map(map);
+}
+
 export class GameOfLifeEngine {
   /** @type {Set<number>} */
   #live = new Set();
-  /** @type {Set<number>} */
-  #died = new Set();
+  /** @type {Map<number, number>} key -> generation of the latest death */
+  #died = new Map();
   #generation = 0;
   #lastBirths = 0;
   #lastDeaths = 0;
@@ -66,9 +70,9 @@ export class GameOfLifeEngine {
   #birth = new Uint8Array(9);
   /** @type {Uint8Array} index = neighbour count, 1 = survival. */
   #survival = new Uint8Array(9);
-  /** @type {{ live: Set<number>, died: Set<number> } | null} */
+  /** @type {{ live: Set<number>, died: Map<number, number> } | null} */
   #initialSnapshot = null;
-  /** @type {Array<{ live: Set<number>, died: Set<number>, generation: number }>} */
+  /** @type {Array<{ live: Set<number>, died: Map<number, number>, generation: number }>} */
   #undoStack = [];
 
   constructor() {
@@ -172,13 +176,14 @@ export class GameOfLifeEngine {
     return 1;
   }
 
-  #markDied(key) {
+  #markDied(key, gen = this.#generation) {
     const died = this.#died;
-    died.add(key);
+    died.delete(key); // re-insert so it moves to the newest end
+    died.set(key, gen);
     if (died.size > MAX_DIED) {
       // Sets iterate in insertion order: drop the oldest tenth.
       let drop = Math.ceil(MAX_DIED / 10);
-      for (const old of died) {
+      for (const old of died.keys()) {
         died.delete(old);
         if (--drop <= 0) break;
       }
@@ -239,7 +244,7 @@ export class GameOfLifeEngine {
     let deaths = 0;
     for (const key of live) {
       if (!next.has(key)) {
-        this.#markDied(key);
+        this.#markDied(key, this.#generation + 1); // dead as of the next generation
         deaths++;
       }
     }
@@ -258,7 +263,7 @@ export class GameOfLifeEngine {
   #pushUndo() {
     this.#undoStack.push({
       live: cloneSet(this.#live),
-      died: cloneSet(this.#died),
+      died: cloneMap(this.#died),
       generation: this.#generation,
     });
     if (this.#undoStack.length > MAX_UNDO) this.#undoStack.shift();
@@ -282,7 +287,7 @@ export class GameOfLifeEngine {
     const snapshot = this.#initialSnapshot;
     if (!snapshot) return false;
     this.#live = cloneSet(snapshot.live);
-    this.#died = cloneSet(snapshot.died);
+    this.#died = cloneMap(snapshot.died);
     this.#generation = 0;
     this.#lastBirths = 0;
     this.#lastDeaths = 0;
@@ -295,7 +300,7 @@ export class GameOfLifeEngine {
    */
   setInitialState(cells) {
     this.#live = new Set();
-    this.#died = new Set();
+    this.#died = new Map();
     for (const cell of cells || []) {
       const key = packKey(Math.trunc(cell[0]), Math.trunc(cell[1]));
       if (key !== -1) this.#live.add(key);
@@ -327,13 +332,13 @@ export class GameOfLifeEngine {
   }
 
   #captureInitial() {
-    this.#initialSnapshot = { live: cloneSet(this.#live), died: cloneSet(this.#died) };
+    this.#initialSnapshot = { live: cloneSet(this.#live), died: cloneMap(this.#died) };
   }
 
   /** Clear the universe and reset the generation counter and history. */
   clear() {
     this.#live = new Set();
-    this.#died = new Set();
+    this.#died = new Map();
     this.#generation = 0;
     this.#lastBirths = 0;
     this.#lastDeaths = 0;
@@ -350,7 +355,7 @@ export class GameOfLifeEngine {
   randomize(density = 0.28, region = { minX: 0, minY: 0, maxX: 63, maxY: 47 }) {
     const d = Math.min(1, Math.max(0, Number(density) || 0));
     this.#live = new Set();
-    this.#died = new Set();
+    this.#died = new Map();
     const x0 = Math.floor(region.minX);
     const x1 = Math.floor(region.maxX);
     const y0 = Math.floor(region.minY);
@@ -398,7 +403,7 @@ export class GameOfLifeEngine {
 
   /** Iterate cells where a live cell has died (may include live cells). */
   *diedCells() {
-    for (const key of this.#died) yield [keyX(key), keyY(key)];
+    for (const key of this.#died.keys()) yield [keyX(key), keyY(key)];
   }
 
   /** Call fn(x, y) for every live cell (fast path for the renderer). */
@@ -409,13 +414,13 @@ export class GameOfLifeEngine {
     }
   }
 
-  /** Call fn(x, y) for every death mark that is not currently alive. */
+  /** Call fn(x, y, deathGen) for every death mark that is not currently alive. */
   forEachDied(fn) {
     const live = this.#live;
-    for (const key of this.#died) {
+    for (const [key, gen] of this.#died) {
       if (live.has(key)) continue;
       const x = Math.floor(key / SPAN);
-      fn(x - OFFSET, key - x * SPAN - OFFSET);
+      fn(x - OFFSET, key - x * SPAN - OFFSET, gen);
     }
   }
 }

@@ -11,13 +11,13 @@
  *   rle.js        RLE / plaintext parse + export, rotate / flip helpers
  */
 
-import { GameOfLifeEngine } from './engine.js?v=20261214224149';
-import { PATTERNS } from './patterns.js?v=20261214224149';
-import { PixelRenderer } from './renderer.js?v=20261214224149';
-import { RetroAudio } from './audio.js?v=20261214224149';
-import { parsePatternText, exportRLE, exportPlaintext, rotateCellsCW, flipCellsH } from './rle.js?v=20261214224149';
-import { LifeStats } from './stats.js?v=20261214224149';
-import { SelectionManager } from './selection.js?v=20261214224149';
+import { GameOfLifeEngine } from './engine.js?v=20261214225724';
+import { PATTERNS } from './patterns.js?v=20261214225724';
+import { PixelRenderer } from './renderer.js?v=20261214225724';
+import { RetroAudio } from './audio.js?v=20261214225724';
+import { parsePatternText, exportRLE, exportPlaintext, rotateCellsCW, flipCellsH } from './rle.js?v=20261214225724';
+import { LifeStats } from './stats.js?v=20261214225724';
+import { SelectionManager } from './selection.js?v=20261214225724';
 import {
   downloadTextFile,
   downloadCanvasPNG,
@@ -25,7 +25,7 @@ import {
   loadBookmark,
   listBookmarks,
   readDroppedFile,
-} from './io.js?v=20261214224149';
+} from './io.js?v=20261214225724';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -276,7 +276,9 @@ function loop(now) {
   }
   lastFrameTime = now;
 
-  renderer.render(engine, tool === 'stamp' ? ghost : null, selection.rect);
+  // How far the clock is toward the next step: lets the death glow fade smoothly.
+  const phase = running ? Math.min(0.999, accumulator / (1000 / fps)) : 0;
+  renderer.render(engine, tool === 'stamp' ? ghost : null, selection.rect, phase);
   if (now - lastHudTime > 90) {
     lastHudTime = now;
     updateHud();

@@ -106,7 +106,7 @@ const rleBtn = $('btn-rle');
 const toggleGrid = $('toggle-grid');
 const toggleDeaths = $('toggle-deaths');
 const toggleScan = $('toggle-scan');
-const toggleInvert = $('toggle-invert');
+const themeButtons = [...document.querySelectorAll('.theme-switch [data-theme]')];
 const toggleMute = $('toggle-mute');
 const hudGen = $('hud-gen');
 const hudPop = $('hud-pop');
@@ -142,7 +142,7 @@ const statsGraphCanvas = $('stats-graph');
 const fileDlRleBtn = $('btn-dl-rle');
 const fileSavePngBtn = $('btn-save-png');
 const fileStatus = $('file-status');
-const toolButtons = Array.from(document.querySelectorAll('.tool'));
+const toolButtons = Array.from(document.querySelectorAll('.tool[data-tool]'));
 
 // ---------------------------------------------------------------------------
 // Patterns
@@ -446,10 +446,30 @@ toggleDeaths.addEventListener('change', () => {
 toggleScan.addEventListener('change', () => {
   renderer.setOptions({ scanlines: toggleScan.checked });
 });
-toggleInvert.addEventListener('change', () => {
-  document.body.classList.toggle('inverted', toggleInvert.checked);
-  renderer.setOptions({ inverted: toggleInvert.checked });
-});
+// Dark / light mode. The <head> script already set html.light before paint;
+// here we sync the board renderer and button, and remember the choice.
+function applyTheme(theme, save = false) {
+  const light = theme === 'light';
+  document.documentElement.classList.toggle('light', light);
+  renderer.setOptions({ inverted: light });
+  for (const btn of themeButtons) {
+    btn.setAttribute('aria-checked', String(btn.dataset.theme === theme));
+  }
+  if (save) {
+    try {
+      localStorage.setItem('life-theme', theme);
+    } catch {
+      /* storage unavailable: theme just won't persist */
+    }
+  }
+  updateHud(); // repaint the stats graph in the new colours
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light', true);
+}
+for (const btn of themeButtons) {
+  btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true));
+}
 toggleMute.addEventListener('change', () => {
   audio.muted = !toggleMute.checked;
 });
@@ -650,6 +670,12 @@ document.addEventListener('keydown', (event) => {
   if (event.code === 'Enter' && target === ruleInput) {
     event.preventDefault();
     applyCustomRule();
+    return;
+  }
+
+  if (event.code === 'KeyT' && !event.ctrlKey && !event.metaKey && !event.altKey && !isTextEntry(target)) {
+    event.preventDefault();
+    toggleTheme();
     return;
   }
 
@@ -1513,6 +1539,7 @@ for (const slot of BOOKMARK_SLOTS) {
 // Boot
 // ---------------------------------------------------------------------------
 
+applyTheme(document.documentElement.classList.contains('light') ? 'light' : 'dark');
 applyRule(DEFAULT_RULE);
 setTool('draw');
 updateSelectionButtons();

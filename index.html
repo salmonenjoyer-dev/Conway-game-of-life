@@ -10,6 +10,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('life-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      if (t === 'light') document.documentElement.classList.add('light');
+    })();
+  </script>
 </head>
 <body>
   <div class="app" id="app">
@@ -128,11 +139,17 @@
 
       <section class="panel">
         <h2 class="panel-title">OPTIONS</h2>
+        <div class="theme-row">
+          <span class="theme-label">MODE</span>
+          <div class="tools theme-switch" role="radiogroup" aria-label="Color mode (T)">
+            <button type="button" class="btn tool" role="radio" aria-checked="true" data-theme="dark" title="Dark mode (T)">DARK</button>
+            <button type="button" class="btn tool" role="radio" aria-checked="false" data-theme="light" title="Light mode (T)">LIGHT</button>
+          </div>
+        </div>
         <div class="toggle-list">
           <label class="toggle"><input type="checkbox" id="toggle-grid" checked /><span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span><span class="toggle-name">GRID</span></label>
           <label class="toggle"><input type="checkbox" id="toggle-deaths" checked /><span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span><span class="toggle-name">DEATH MARKS</span></label>
           <label class="toggle"><input type="checkbox" id="toggle-scan" checked /><span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span><span class="toggle-name">SCANLINES</span></label>
-          <label class="toggle"><input type="checkbox" id="toggle-invert" /><span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span><span class="toggle-name">INVERT</span></label>
           <label class="toggle"><input type="checkbox" id="toggle-mute" checked /><span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span><span class="toggle-name">SOUND</span></label>
         </div>
       </section>
@@ -178,6 +195,7 @@
           <span><kbd>MID/SHIFT/SPACE+DRAG</kbd> PAN</span>
           <span><kbd>R-DRAG</kbd> ERASE</span>
           <span><kbd>PINCH</kbd> ZOOM (TOUCH)</span>
+          <span><kbd>T</kbd> DARK / LIGHT MODE</span>
           <span><kbd>ESC</kbd> CLOSE / EXIT TOOL</span>
         </div>
         <div class="modal-actions">

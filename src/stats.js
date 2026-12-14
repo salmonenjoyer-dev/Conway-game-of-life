@@ -170,8 +170,8 @@ export class LifeStats {
 
     const w = canvas.width | 0;
     const h = canvas.height | 0;
-    const ink = inverted ? '#FFFFFF' : '#000000';
-    const paper = inverted ? '#000000' : '#FFFFFF';
+    const ink = inverted ? '#F2EFE6' : '#000000';
+    const paper = inverted ? '#1B1B1B' : '#FFFFFF';
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;

@@ -1,7 +1,7 @@
 /* ==========================================================================
    CONWAY'S GAME OF LIFE — 8-BIT EDITION
-   Pure 1-bit palette: only #000000 and #FFFFFF, everywhere.
-   Every colour comes from --bg / --fg, so INVERT flips it via body.inverted.
+   Two-colour palette. Every colour comes from --bg / --fg:
+   dark mode is white on black, light mode (html.light) is ink on paper.
    Layout: one screen. Toolbar on top, infinite board, compact right panel.
    ========================================================================== */
 
@@ -12,9 +12,24 @@
   --panel-w: 260px;
 }
 
-body.inverted {
-  --bg: #ffffff;
-  --fg: #000000;
+html.light {
+  --bg: #f2efe6;
+  --fg: #1b1b1b;
+}
+
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.theme-switch {
+  display: flex;
+}
+
+.theme-switch .tool {
+  min-width: 64px;
 }
 
 * {

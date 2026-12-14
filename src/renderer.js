@@ -6,12 +6,12 @@
  *
  * Palette:
  *   normal   -> background #000000, live cells #FFFFFF
- *   inverted -> background #FFFFFF, live cells #000000
+ *   inverted -> light mode: paper #F2EFE6, live cells #1B1B1B
  */
 
 const PALETTE = {
   normal: { background: '#000000', foreground: '#FFFFFF' },
-  inverted: { background: '#FFFFFF', foreground: '#000000' },
+  inverted: { background: '#F2EFE6', foreground: '#1B1B1B' }, // light mode
 };
 
 export const MIN_CELL_SIZE = 1;
